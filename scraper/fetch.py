@@ -1,9 +1,8 @@
 """Fetch kredit.ae credit card detail pages listed in the sitemap.
 
-Saves raw HTML (gzipped) to raw/<slug>.html.gz. Respects robots.txt and
-waits between requests.
+Each detail page has a markdown version at <url>.md. Saves it to
+raw/<slug>.md. Respects robots.txt and waits between requests.
 """
-import gzip
 import pathlib
 import re
 import sys
@@ -41,6 +40,7 @@ def main():
                 print(f"skip (robots): {url}")
                 continue
             slug = url.rstrip("/").split("/")[-2]
+            url = url.rstrip("/") + ".md"
             try:
                 r = client.get(url)
                 r.raise_for_status()
@@ -48,7 +48,7 @@ def main():
                 print(f"fail {url}: {e}")
                 failed.append(url)
                 continue
-            (OUT / f"{slug}.html.gz").write_bytes(gzip.compress(r.content))
+            (OUT / f"{slug}.md").write_bytes(r.content)
             print(f"[{i}/{len(urls)}] {slug} {len(r.content)} bytes")
             time.sleep(DELAY)
         if failed:
